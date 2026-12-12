@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>السيرة النبوية · اللقاءات 6–16</title>
 <meta name="description" content="تطبيق قراءة للسيرة النبوية يضم أحد عشر لقاء من السادس إلى السادس عشر: من الثبات على التعذيب والهجرة إلى الحبشة حتى غزوة أحد. النصوص من القرآن والأحاديث الصحيحة وكتب السيرة المعتمدة مع ذكر المصادر. يمكن قراءة كل لقاء وحده أو قراءتها متتالية، بخلفية بيضاء أو داكنة.">
@@ -886,7 +888,7 @@ function set(k,v){try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}}
 var fs=get('fs',20),mode=get('mode',null),read=get('read',{}),last=get('last',0),secs=[].slice.call(document.querySelectorAll('.liqa'));
 function size(){R.style.setProperty('--fs',fs+'px');$('bigger').disabled=fs>=28;$('smaller').disabled=fs<=16}
 function dark(){return mode?mode==='dark':R.dataset.theme?R.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches}
-function paint(){var d=dark();R.dataset.mode=d?'dark':'light';document.querySelectorAll('button[data-mode]').forEach(function(b){if(b!==R)b.setAttribute('aria-pressed',String((b.dataset.mode==='dark')===d))})}
+function paint(){var d=dark();R.dataset.mode=d?'dark':'light';var bg=d?'#0f1412':'#ffffff',fg=d?'#ecefee':'#16191a';[R,document.body].forEach(function(x){x.style.setProperty('background-color',bg,'important');x.style.setProperty('color',fg,'important')});document.querySelectorAll('button[data-mode]').forEach(function(b){if(b!==R)b.setAttribute('aria-pressed',String((b.dataset.mode==='dark')===d))})}
 function marks(){var c=0;secs.forEach(function(s){var n=s.dataset.n,r=!!read[n];if(r)c++;var b=s.querySelector('.mark');b.setAttribute('aria-pressed',r);b.textContent=r?'✓ قرأت هذا اللقاء':'قرأت هذا اللقاء';var w=document.querySelector('[data-row="'+n+'"]');w.classList.toggle('read',r);w.querySelector('.rd').hidden=!r});
 $('prog').textContent=c?(c===11?'تمّت قراءة اللقاءات كلها، والحمد لله':'قُرئ '+c+' من 11'):'أحد عشر لقاءً، كلها مفتوحة';
 if(last){$('go').href='#liqa-'+last;$('goT').textContent='متابعة القراءة';$('goS').textContent=document.querySelector('#sec-'+last+' h1').textContent}}
@@ -903,8 +905,9 @@ var t=0;addEventListener('scroll',function(){if(!seq||t)return;t=setTimeout(func
 $('jump').onchange=function(){var v=(seq?'#all-':'#liqa-')+this.value;if(location.hash===v)route();else location.hash=v};
 $('bigger').onclick=function(){fs=Math.min(28,fs+2);set('fs',fs);size()};
 $('smaller').onclick=function(){fs=Math.max(16,fs-2);set('fs',fs);size()};
-document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.mode){mode=b.dataset.mode;set('mode',mode);paint()}if(b.dataset.mark){read[b.dataset.mark]=!read[b.dataset.mark];set('read',read);marks()}});
-addEventListener('hashchange',route);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint);
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.mark){read[b.dataset.mark]=!read[b.dataset.mark];set('read',read);marks()}});
+document.querySelectorAll('button[data-mode]').forEach(function(b){b.onclick=function(){mode=b.dataset.mode;paint();set('mode',mode)}});
+addEventListener('hashchange',route);var mq=matchMedia('(prefers-color-scheme:dark)');if(mq.addEventListener)mq.addEventListener('change',paint);else if(mq.addListener)mq.addListener(paint);
 size();paint();route();new MutationObserver(paint).observe(R,{attributes:true,attributeFilter:['data-theme']});
 })();
 </script>
